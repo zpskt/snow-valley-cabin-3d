@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雪山下的木屋村落 · Three.js 3D 场景</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      --ink: #f5f2ea;
+      --glass: rgba(16, 24, 30, 0.42);
+      --line: rgba(255, 255, 255, 0.18);
+      --accent: #ffd48a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #9fc3e2;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    #app { position: fixed; inset: 0; }
+    #app canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+    #app canvas:active { cursor: grabbing; }
+
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      user-select: none;
+    }
+    .title-card {
+      top: 26px;
+      left: 30px;
+      max-width: min(440px, 72vw);
+      padding: 18px 22px 17px;
+      background: linear-gradient(135deg, rgba(14, 22, 28, 0.5), rgba(14, 22, 28, 0.22));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      backdrop-filter: blur(12px) saturate(1.15);
+      -webkit-backdrop-filter: blur(12px) saturate(1.15);
+      box-shadow: 0 14px 40px rgba(10, 24, 40, 0.22);
+      animation: rise 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .title-card h1 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+      font-size: clamp(22px, 2.6vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+    }
+    .title-card p {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      letter-spacing: 0.14em;
+      opacity: 0.82;
+    }
+
+    .toolbar {
+      top: 26px;
+      right: 28px;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+      animation: rise 0.9s 0.12s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    }
+    .toolbar button, .toolbar .tool-link {
+      appearance: none;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .toolbar button:hover, .toolbar .tool-link:hover {
+      background: rgba(20, 32, 40, 0.68);
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: translateY(-1px);
+    }
+    .toolbar button:active, .toolbar .tool-link:active { transform: translateY(0) scale(0.97); }
+    .toolbar button.active, .toolbar .tool-link.active {
+      border-color: rgba(255, 212, 138, 0.7);
+      color: var(--accent);
+      background: rgba(38, 34, 24, 0.55);
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor; opacity: 0.5;
+    }
+    .toolbar button.active .dot { opacity: 1; box-shadow: 0 0 10px var(--accent); }
+
+    .hint {
+      left: 30px;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      opacity: 0.95;
+      animation: rise 0.9s 0.2s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+    }
+    .hint span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .hint i {
+      font-style: normal;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--accent);
+    }
+    .hint .sep { width: 1px; height: 12px; background: var(--line); }
+    .hint .touch-only { display: none; }
+    @media (pointer: coarse) {
+      .hint .mouse-only { display: none !important; }
+      .hint .touch-only { display: inline; white-space: nowrap; }
+    }
+
+    .badge {
+      right: 30px;
+      bottom: 24px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      opacity: 0.72;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at 50% 32%, #a9cbe6 0%, #6f9fc8 55%, #4d7ba4 100%);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loading.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-inner { text-align: center; }
+    .spinner {
+      width: 34px; height: 34px; margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-top-color: #fff;
+      animation: spin 0.9s linear infinite;
+    }
+    .loader-inner p {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.26em;
+      text-indent: 0.26em;
+      opacity: 0.9;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 700px) {
+      .title-card { top: 14px; left: 14px; padding: 12px 14px; max-width: calc(100vw - 150px); }
+      .title-card h1 { font-size: clamp(17px, 4.8vw, 22px); letter-spacing: 0.04em; }
+      .eyebrow { font-size: 9px; letter-spacing: 0.14em; margin-bottom: 6px; }
+      .title-card p { display: none; }
+      .toolbar { top: 14px; right: 14px; flex-direction: column; align-items: flex-end; }
+      .toolbar button { padding: 7px 12px; font-size: 11.5px; }
+      .hint { left: 12px; bottom: 12px; font-size: 10.5px; padding: 8px 11px; gap: 8px; }
+      .hint .sep, .hint .optional { display: none; }
+      .badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div class="hud title-card">
+    <div class="eyebrow">Three.js · Interactive Diorama</div>
+    <h1>雪山下的木屋村落</h1>
+    <p>雪峰 · 溪流 · 牧场 · 木屋</p>
+  </div>
+
+  <div class="hud toolbar">
+    <button id="btn-rotate" type="button" title="切换自动旋转">
+      <span class="dot"></span>自动旋转
+    </button>
+    <button id="btn-reset" type="button" title="回到初始视角">
+      <span>↺</span>重置视角
+    </button>
+    <a class="tool-link" href="./console.html" title="逐件查看场景里的物体">
+      <span>◈</span>物件管理台
+    </a>
+  </div>
+
+  <div class="hud hint">
+    <span class="mouse-only"><i>左键拖拽</i>旋转</span>
+    <span class="sep mouse-only"></span>
+    <span class="mouse-only"><i>滚轮</i>缩放</span>
+    <span class="sep optional mouse-only"></span>
+    <span class="optional mouse-only"><i>右键拖拽</i>平移</span>
+    <span class="touch-only">单指拖拽旋转 · 双指缩放 / 平移</span>
+  </div>
+  <div class="hud badge">ALPINE VALLEY · 2026</div>
+
+  <div id="loading">
+    <div class="loader-inner">
+      <div class="spinner"></div>
+      <p>正在构建山谷场景</p>
+    </div>
+  </div>
+
+  <script src="./app.bundle.js"></script>
+</body>
+</html>
