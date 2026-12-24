@@ -5,7 +5,8 @@ node_modules/
 # 多分支并行开发用的 git worktree（只保留在主工作区）
 .worktrees/
 
-# 模型精修 before/after 对比截图等本地验收产物
+# 模型精修对比截图与本地报告（不入库）
+.refinement/
 .refine/
 
 # 系统与临时文件
