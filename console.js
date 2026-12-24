@@ -39,7 +39,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPr
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setClearColor(0x000000, 0);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 1.1;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 els.stage.insertBefore(renderer.domElement, els.stage.firstChild);
 
@@ -63,10 +63,10 @@ controls.autoRotateSpeed = 1.5;
 controls.autoRotate = true;
 
 // 棚拍布光：半球光打底，主光与辅光跟随相机，保证转到任意角度都看得清
-const hemi = new THREE.HemisphereLight(0xffffff, 0x8d98a4, 1.55);
-const ambient = new THREE.AmbientLight(0xffffff, 0.2);
-const keyLight = new THREE.DirectionalLight(0xfff7ec, 2.35);
-const fillLight = new THREE.DirectionalLight(0xd9e7ff, 0.95);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x9aa3ad, 1.65);
+const ambient = new THREE.AmbientLight(0xffffff, 0.22);
+const keyLight = new THREE.DirectionalLight(0xfff7ec, 2.5);
+const fillLight = new THREE.DirectionalLight(0xd9e7ff, 1.0);
 viewerScene.add(hemi, ambient, keyLight, keyLight.target, fillLight, fillLight.target);
 
 /* ============================================================
