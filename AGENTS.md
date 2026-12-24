@@ -26,9 +26,11 @@ git fetch origin --prune
 git switch main
 git pull --ff-only origin main
 mkdir -p .worktrees
-git worktree add -b <type>/<topic> .worktrees/<type>-<topic> origin/main
+git worktree add --no-track -b <type>/<topic> .worktrees/<type>-<topic> origin/main
 cd .worktrees/<type>-<topic>
 ```
+
+- `--no-track` 避免把功能分支的上游设成 `origin/main`（否则在工作树里误执行 `git push` 可能尝试推到 `main`）。
 
 - 分支命名：`feat/<topic>` 新功能、`fix/<topic>` 修 bug、`docs/<topic>` 文档、`refactor/<topic>` 重构、`chore/<topic>` 构建 / 配置；topic 用小写英文与连字符，如 `feat/console-mobile`。
 - 工作树目录：`.worktrees/<type>-<topic>`（已在 `.gitignore` 中忽略）。工作树必须位于 `.worktrees/` 下，不要建在仓库外或 `main` 工作树里。
