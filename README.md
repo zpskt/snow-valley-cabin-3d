@@ -23,8 +23,8 @@ node server.js 8790
 同一 Wi-Fi 下，手机浏览器直接打开（IP 由路由器 DHCP 分配，以 `node server.js` 启动日志打印的「局域网」地址为准）：
 
 ```
-主场景：    http://192.168.0.104:8790/
-物件管理台：http://192.168.0.104:8790/console.html
+主场景：    http://<本机局域网IP>:8790/
+物件管理台：http://<本机局域网IP>:8790/console.html
 ```
 
 服务停止后，在项目目录执行任意一种方式重新启动：
@@ -83,6 +83,7 @@ npm_config_registry=https://registry.npmmirror.com npx --yes esbuild console.js 
 ## 目录结构
 
 ```
+AGENTS.md                项目协作与多线程并行开发规则（分支 + worktree 工作流）
 index.html               主场景页面、UI 与样式（加载 app.bundle.js）
 app.bundle.js            主场景打包脚本（含 three.js，可离线直接打开）
 console.html             物件管理台页面、UI 与样式（加载 console.bundle.js）
@@ -116,3 +117,7 @@ lib/                     three.js r160 模块、OrbitControls、BufferGeometryUt
 ```
 
 新增或修改物体只需改 `valley-scene.js`，再重新打包两个入口脚本，主场景与管理台自动保持一致。
+
+## 协作开发
+
+所有修改（含代码、文档、配置）禁止直接改 `main`：每个对话 / 线程先从最新 `main` 创建独立分支与 Git 工作树，在工作树内完成修改、打包和测试，验证通过后按顺序合并回 `main`，并清理对应分支与工作树。完整流程、命令与验收清单见 [AGENTS.md](./AGENTS.md)。
