@@ -14,6 +14,7 @@
 6. 只读查询（读代码、搜索、答疑、查看日志、截图）不需要建分支；只要会改动文件，一律走分支 + worktree，没有例外。
 7. 禁止对 `main` 强推（`git push --force` / `--force-with-lease`）；禁止 `git reset --hard` 已推送的 `main`；需要回退用 `git revert`。
 8. 禁止提交密钥、token、个人私有配置、`.opencode/`、`.worktrees/`、`node_modules/`、测试截图等临时产物。
+9. **涉及任何单品模型精修**（几何、材质、贴图、结构、细节、风化、倒角等）前，必须先完整阅读并遵守 [《三维模型精修规范.md》](./三维模型精修规范.md)；未阅读规范不得开始精修改动。
 
 ## 2. 标准工作流
 
@@ -158,6 +159,7 @@ git branch --list
 
 ## 4. 项目特定注意事项
 
+- **模型精修前置**：任何单品模型精修前，必须先完整阅读并遵守 [《三维模型精修规范.md》](./三维模型精修规范.md)（保持原有风格与比例、真实 PBR 材质、Poly Haven 扫描贴图与 2K/1K 分辨率、金属度/粗糙度/反射与纹理校准、结构层次与风化、空间关系、同机位截图与性能验收等统一标准）。
 - 入口与职责：`index.html` + `main.js` → `app.bundle.js`（主场景）；`console.html` + `console.js` → `console.bundle.js`（物件管理台）；`valley-scene.js` 是主场景与管理台共用的物体源；`server.js` 是本地静态服务器。
 - 新增 / 修改物体只改 `valley-scene.js` 的生成逻辑与物件清单，保证主场景与管理台同时生效；改完重打两个 bundle。
 - `start-console.command`、`start-lan-server.command` 需保留可执行权限（`chmod +x`，git 记录 `100755`）。

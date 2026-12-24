@@ -84,6 +84,7 @@ npm_config_registry=https://registry.npmmirror.com npx --yes esbuild console.js 
 
 ```
 AGENTS.md                项目协作与多线程并行开发规则（分支 + worktree 工作流）
+三维模型精修规范.md      单品模型精修统一标准（每次精修前必读）
 index.html               主场景页面、UI 与样式（加载 app.bundle.js）
 app.bundle.js            主场景打包脚本（含 three.js，可离线直接打开）
 console.html             物件管理台页面、UI 与样式（加载 console.bundle.js）
@@ -117,6 +118,10 @@ lib/                     three.js r160 模块、OrbitControls、BufferGeometryUt
 ```
 
 新增或修改物体只需改 `valley-scene.js`，再重新打包两个入口脚本，主场景与管理台自动保持一致。
+
+## 模型精修
+
+所有单品模型精修统一遵循 [《三维模型精修规范.md》](./三维模型精修规范.md)：保持原有艺术风格、尺寸比例与整体造型；按真实材质属性使用 PBR 物理材质；优先使用 Poly Haven 等 CC0 真实扫描贴图（颜色 / 法线 / 粗糙度，主体近景 2K、其他 1K，按性能调整）；合理设置金属度、粗糙度、反射强度并校准纹理尺度；补充结构层次、倒角、接缝、磨损与自然风化；保持物体间空间关系合理；每次精修后用相同机位做近景 / 远景截图对比并检查运行性能。精修前必须完整阅读规范，并遵守 `AGENTS.md` 的分支 + worktree 流程。
 
 ## 协作开发
 
